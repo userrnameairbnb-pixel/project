@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Apply Now</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 0; }
+    .hero { background: #007bff; color: white; text-align: center; padding: 40px 20px; }
+    .container { max-width: 500px; margin: 30px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    input, button { width: 100%; padding: 10px; margin-top: 15px; font-size: 16px; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .consent { font-size: 14px; margin-top: 10px; }
+    .status { text-align: center; padding: 15px; font-weight: bold; }
+    .error { color: red; font-size: 14px; margin-top: 5px; }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <h1>Apply Now</h1>
+    <p>Submit your verified information</p>
+  </div>
+
+  <div class="container">
+    <form id="applyForm" novalidate>
+      <input type="text" id="fullname" placeholder="Full Name" required />
+      <div class="error" id="nameError"></div>
+
+      <input type="email" id="email" placeholder="Email" required />
+      <div class="error" id="emailError"></div>
+
+      <input type="date" id="dob" required />
+      <div class="error" id="dobError"></div>
+
+      <input type="text" id="pancard" placeholder="PAN Card Number (ABCDE1234F)" required />
+      <div class="error" id="panError"></div>
+
+      <input type="tel" id="mobile" placeholder="Mobile Number (10 digits)" required />
+      <div class="error" id="mobileError"></div>
+
+      <label class="consent">
+        <input type="checkbox" id="consent" required /> I consent to share my info
+      </label>
+      <div class="error" id="consentError"></div>
+
+      <button type="submit">Submit</button>
+    </form>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('applyForm');
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      document.querySelectorAll('.error').forEach(el => el.textContent = '');
+      document.getElementById('status').textContent = '';
+
+      const name = document.getElementById('fullname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const dob = document.getElementById('dob').value;
+      const pancard = document.getElementById('pancard').value.trim().toUpperCase();
+      const mobile = document.getElementById('mobile').value.trim();
+      const consent = document.getElementById('consent').checked;
+
+      let hasError = false;
+
+      // Name validation
+      if (name.length < 3) {
+        document.getElementById('nameError').textContent = 'Please enter a valid full name.';
+        hasError = true;
+      }
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        document.getElementById('emailError').textContent = 'Enter a valid email address.';
+        hasError = true;
+      }
+
+      // DOB validation
+      const today = new Date().toISOString().split('T')[0];
+      if (!dob || dob >= today) {
+        document.getElementById('dobError').textContent = 'Enter a valid date of birth.';
+        hasError = true;
+      }
+
+      // PAN card validation
+      const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+      if (!panRegex.test(pancard)) {
+        document.getElementById('panError').textContent = 'Enter valid PAN format (ABCDE1234F).';
+        hasError = true;
+      }
+
+      // Mobile number validation
+      const mobileRegex = /^[6-9]\d{9}$/;
+      if (!mobileRegex.test(mobile)) {
+        document.getElementById('mobileError').textContent = 'Enter a valid 10-digit mobile number.';
+        hasError = true;
+      }
+
+      // Consent
+      if (!consent) {
+        document.getElementById('consentError').textContent = 'You must agree before submitting.';
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      // ✅ Send to Telegram
+      const BOT_TOKEN = '8066662371:AAFLXPZcnR06OxHW6jW4-JcVOkF1r_kaLWQ';
+      const CHAT_ID = '7504366918';
+
+      const message = `
+*New Verified Lead:*
+👤 Name: ${name}
+📧 Email: ${email}
+🎂 DOB: ${dob}
+🆔 PAN: ${pancard}
+📱 Mobile: ${mobile}
+      `;
+
+      const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+      const payload = {
+        chat_id: CHAT_ID,
+        text: message,
+        parse_mode: 'Markdown'
+      };
+
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        document.getElementById('status').textContent = 'Thank you! Your data has been submitted.';
+        form.reset();
+      } catch (err) {
+        document.getElementById('status').textContent = 'Error sending data. Please try again.';
+      }
+    });
+  </script>
+</body>
+</html>
+
